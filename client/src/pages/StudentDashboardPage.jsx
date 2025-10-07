@@ -444,14 +444,30 @@ const StudentDashboardPage = () => {
               {submittedQuizzes.length > 0 ? (
                 submittedQuizzes.map((submission) => (
                   <React.Fragment key={submission._id}>
-                    <ListItem>
+                    <ListItem
+                      secondaryAction={
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          startIcon={<DescriptionIcon />}
+                          onClick={() => navigate(`/quiz/${submission.quiz._id}/print-questions/${submission._id}`)}
+                        >
+                          Print Questions
+                        </Button>
+                      }
+                    >
                       <ListItemAvatar>
                         <Avatar sx={{ bgcolor: 'info.main' }}>
                           {submission.quiz.title.charAt(0)}
                         </Avatar>
                       </ListItemAvatar>
                       <ListItemText
-                        primary={submission.quiz.title}
+                        primary={
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            {submission.quiz.title}
+                            <Chip label="Completed" color="success" size="small" />
+                          </Box>
+                        }
                         secondary={`Score: ${submission.percentage}% • Submitted: ${new Date(submission.submittedAt).toLocaleDateString()}`}
                       />
                     </ListItem>

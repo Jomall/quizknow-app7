@@ -144,7 +144,7 @@ router.get('/quiz-stats', auth, authorize('student'), checkSuspended, async (req
     console.log('Total submissions:', submissions.length);
 
     const completedQuizzes = submissions.filter(s => s.isCompleted).length;
-    const scores = submissions.filter(s => s.score !== undefined).map(s => s.score);
+    const scores = submissions.filter(s => s.percentage !== undefined).map(s => s.percentage);
     const averageScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
     const totalTime = submissions.reduce((acc, s) => acc + (s.timeSpent || 0), 0);
 

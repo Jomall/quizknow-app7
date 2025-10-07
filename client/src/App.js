@@ -19,6 +19,7 @@ import StudentsPage from './pages/StudentsPage';
 import QuizListPage from './pages/QuizListPage';
 import QuizSessionPage from './pages/QuizSessionPage';
 import QuizResultsPage from './pages/QuizResultsPage';
+import QuizPrintQuestionsPage from './pages/QuizPrintQuestionsPage';
 import ProfilePage from './pages/ProfilePage';
 import QuizReviewPage from './pages/QuizReviewPage';
 import QuizSubmissionReview from './components/quiz/QuizSubmissionReview';
@@ -68,6 +69,11 @@ function App() {
               <Route path="/quizzes" element={<QuizListPage />} />
               <Route path="/quiz/:quizId" element={<QuizSessionPage />} />
               <Route path="/quiz/:quizId/results" element={<QuizResultsPage />} />
+              <Route path="/quiz/:quizId/print-questions/:sessionId" element={
+                <ProtectedRoute>
+                  <QuizPrintQuestionsPage />
+                </ProtectedRoute>
+              } />
               <Route path="/quiz-review/:quizId" element={<QuizReviewPage />} />
               <Route path="/quiz/:quizId/submission/:sessionId/review" element={
                 <ProtectedRoute>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Container,
@@ -12,6 +12,7 @@ import {
   Chip,
   Avatar,
   Rating,
+  CircularProgress,
 } from '@mui/material';
 import {
   School,
@@ -22,9 +23,41 @@ import {
   EmojiEvents,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import quizAPI from '../services/quizAPI';
 
 const HomePage = () => {
   const navigate = useNavigate();
+  const [stats, setStats] = useState({
+    activeUsers: 0,
+    quizzesCreated: 0,
+    questionsAnswered: 0
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await quizAPI.getStats();
+        setStats(response.data);
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+        // Keep default values if fetch fails
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  const formatNumber = (num) => {
+    if (num >= 1000000) {
+      return (num / 1000000).toFixed(1) + 'M';
+    } else if (num >= 1000) {
+      return (num / 1000).toFixed(1) + 'K';
+    }
+    return num.toString();
+  };
 
   const features = [
     {
@@ -165,25 +198,37 @@ const HomePage = () => {
         <Container maxWidth="lg">
           <Grid container spacing={4} textAlign="center">
             <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="h3" color="primary.main" gutterBottom>
-                10K+
-              </Typography>
+              {loading ? (
+                <CircularProgress color="primary" />
+              ) : (
+                <Typography variant="h3" color="primary.main" gutterBottom>
+                  {formatNumber(stats.activeUsers)}
+                </Typography>
+              )}
               <Typography variant="h6" color="text.secondary">
                 Active Users
               </Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="h3" color="primary.main" gutterBottom>
-                50K+
-              </Typography>
+              {loading ? (
+                <CircularProgress color="primary" />
+              ) : (
+                <Typography variant="h3" color="primary.main" gutterBottom>
+                  {formatNumber(stats.quizzesCreated)}
+                </Typography>
+              )}
               <Typography variant="h6" color="text.secondary">
                 Quizzes Created
-            </Typography>
+              </Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="h3" color="primary.main" gutterBottom>
-                500K+
-              </Typography>
+              {loading ? (
+                <CircularProgress color="primary" />
+              ) : (
+                <Typography variant="h3" color="primary.main" gutterBottom>
+                  {formatNumber(stats.questionsAnswered)}
+                </Typography>
+              )}
               <Typography variant="h6" color="text.secondary">
                 Questions Answered
               </Typography>

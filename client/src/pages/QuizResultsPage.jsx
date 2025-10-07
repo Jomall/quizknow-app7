@@ -134,9 +134,9 @@ const QuizResultsPage = () => {
     );
   }
 
-  const score = session.percentage || 0;
-  const correctAnswers = session.answers.filter(a => a.isCorrect).length;
-  const totalQuestions = quiz.questionCount;
+  const score = session.percentage || (session.maxScore > 0 ? Math.round((session.score / session.maxScore) * 100) : 0);
+  const correctAnswers = session.answers ? session.answers.filter(a => a.isCorrect).length : 0;
+  const totalQuestions = quiz.questions ? quiz.questions.length : (quiz.questionCount || 0);
   const passingScore = quiz.settings?.passingScore || 70;
 
   return (
@@ -197,7 +197,7 @@ const QuizResultsPage = () => {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <WrongIcon color="error" />
                   <Typography>
-                    Incorrect Answers: {totalQuestions - correctAnswers}
+                    Incorrect Answers: {Math.max(0, totalQuestions - correctAnswers)}
                   </Typography>
                 </Box>
               </Box>

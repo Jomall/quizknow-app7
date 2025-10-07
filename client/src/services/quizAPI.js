@@ -84,6 +84,9 @@ const quizAPI = {
       data: { submissionIds }
     });
   },
+
+  // Stats endpoints
+  getStats: () => axios.get(`${API_BASE_URL}/stats`),
 };
 
 export default quizAPI;

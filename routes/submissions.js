@@ -1,6 +1,7 @@
 const express = require('express');
 const QuizSubmission = require('../models/QuizSubmission');
 const Quiz = require('../models/Quiz');
+const PDFDocument = require('pdfkit');
 const { auth, checkApproved } = require('../middleware/auth');
 
 const router = express.Router();
@@ -259,6 +260,92 @@ router.delete('/', auth, async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+// Download quiz results PDF (student only)
+router.get('/:id/pdf', auth, async (req, res) => {
+  try {
+    const submission = await QuizSubmission.findById(req.params.id)
+      .populate('quiz')
+      .populate('student', 'username profile.firstName profile.lastName');
+
+    if (!submission) {
+      return res.status(404).json({ message: 'Submission not found' });
+    }
+
+    // Check if user has access (student can only download their own results)
+    if (submission.student._id.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
+    // Create PDF document
+    const doc = new PDFDocument({
+      size: 'A4',
+      margin: 50
+    });
+
+    // Set response headers
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="quiz-results-${submission.quiz.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.pdf"`);
+
+    // Pipe PDF to response
+    doc.pipe(res);
+
+    // Header
+    doc.fontSize(20).text('Quiz Results', { align: 'center' });
+    doc.moveDown();
+
+    // Student info
+    doc.fontSize(14).text(`Student: ${submission.student.profile?.firstName || ''} ${submission.student.profile?.lastName || ''}`.trim() || submission.student.username);
+    doc.text(`Quiz: ${submission.quiz.title}`);
+    doc.text(`Submitted: ${new Date(submission.submittedAt).toLocaleString()}`);
+    doc.moveDown();
+
+    // Score summary
+    doc.fontSize(16).text('Score Summary', { underline: true });
+    doc.moveDown(0.5);
+    doc.fontSize(12);
+    doc.text(`Score: ${submission.percentage}%`);
+    doc.text(`Correct Answers: ${submission.answers.filter(a => a.isCorrect).length} out of ${submission.quiz.questions.length}`);
+    doc.text(`Time Spent: ${Math.floor(submission.timeSpent / 60)}h ${submission.timeSpent % 60}m`);
+    doc.moveDown();
+
+    // Question breakdown
+    doc.fontSize(16).text('Question Breakdown', { underline: true });
+    doc.moveDown(0.5);
+
+    submission.quiz.questions.forEach((question, index) => {
+      const answer = submission.answers.find(a => a.questionId === question._id.toString());
+
+      doc.fontSize(12).text(`${index + 1}. ${question.question.substring(0, 80)}${question.question.length > 80 ? '...' : ''}`);
+      doc.fontSize(10);
+
+      if (question.type === 'multiple-choice') {
+        doc.text(`Your answer: ${answer?.answer || 'Not answered'}`);
+        doc.text(`Correct answer: ${question.correctAnswer}`);
+      } else {
+        doc.text(`Your answer: ${answer?.answer || 'Not answered'}`);
+      }
+
+      doc.text(`Result: ${answer?.isCorrect ? 'Correct' : 'Incorrect'}`);
+      doc.moveDown(0.5);
+
+      // Check if we need a new page
+      if (doc.y > 700) {
+        doc.addPage();
+      }
+    });
+
+    // Footer
+    doc.fontSize(10).text(`Generated on ${new Date().toLocaleString()}`, { align: 'center' });
+
+    // Finalize PDF
+    doc.end();
+
+  } catch (error) {
+    console.error('Error generating PDF:', error);
+    res.status(500).json({ message: 'Failed to generate PDF' });
   }
 });
 

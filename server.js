@@ -103,6 +103,7 @@ async function startServer() {
   const contentRoutes = require('./routes/content');
   const connectionRoutes = require('./routes/connections');
   const submissionRoutes = require('./routes/submissions');
+  const statsRoutes = require('./routes/stats');
 
   // Routes
   app.use('/api/auth', authRoutes);
@@ -112,6 +113,7 @@ async function startServer() {
   app.use('/api/content', contentRoutes);
   app.use('/api/connections', connectionRoutes);
   app.use('/api/submissions', submissionRoutes);
+  app.use('/api/stats', statsRoutes);
 
   // Socket.io for real-time notifications
   io.on('connection', (socket) => {
